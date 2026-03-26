@@ -17,7 +17,7 @@ interface RawImage {
 
 export class ProductMapper {
   static toDomain(raw: PrismaProduct): Product {
-    const images = (raw.images as RawImage[]).map((img) =>
+    const images = (raw.images as unknown as RawImage[]).map((img) =>
       ProductImage.create(img.url, img.altText),
     );
 
@@ -37,12 +37,12 @@ export class ProductMapper {
     });
   }
 
-  static toPersistence(product: Product): Omit<PrismaProduct, never> {
+  static toPersistence(product: Product) {
     return {
       id: product.id.value,
       name: product.name.value,
       description: product.description.value,
-      priceAmount: product.price.amount as unknown as PrismaProduct['priceAmount'],
+      priceAmount: product.price.amount,
       currency: product.price.currency,
       stock: product.stock.value,
       sku: product.sku.value,
