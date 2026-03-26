@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProductCategory {
+  ELECTRONICS
+  CLOTHING
+  FOOD
+  BOOKS
+  SPORTS
+  HOME
+  OTHER
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+  DISCONTINUED
+}
+
+model Product {
+  id          String          @id @default(uuid())
+  name        String
+  description String
+  priceAmount Decimal         @db.Decimal(10, 2) @map("price_amount")
+  currency    String          @db.Char(3)
+  stock       Int
+  sku         String          @unique
+  category    ProductCategory
+  status      ProductStatus
+  images      Json
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+  deletedAt   DateTime?       @map("deleted_at")
+
+  @@map("products")
+}
