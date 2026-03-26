@@ -3,6 +3,7 @@ import {
   IProductRepository,
   PRODUCT_REPOSITORY,
 } from '../../../domain/repositories/product.repository';
+import { Product } from '../../../domain/aggregates/product.aggregate';
 import { ProductId } from '../../../domain/value-objects/product-id.vo';
 import { ProductName } from '../../../domain/value-objects/product-name.vo';
 import { ProductDescription } from '../../../domain/value-objects/product-description.vo';
@@ -29,7 +30,7 @@ export class UpdateProductUseCase {
     private readonly productRepository: IProductRepository,
   ) {}
 
-  async execute(command: UpdateProductCommand): Promise<void> {
+  async execute(command: UpdateProductCommand): Promise<Product> {
     const productId = ProductId.create(command.id);
     const product = await this.productRepository.findById(productId);
 
@@ -61,5 +62,6 @@ export class UpdateProductUseCase {
     });
 
     await this.productRepository.save(product);
+    return product;
   }
 }

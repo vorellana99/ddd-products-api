@@ -10,6 +10,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { CreateProductUseCase } from '../../application/use-cases/create-product/create-product.use-case';
 import { UpdateProductUseCase } from '../../application/use-cases/update-product/update-product.use-case';
 import { DeleteProductUseCase } from '../../application/use-cases/delete-product/delete-product.use-case';
@@ -17,12 +18,17 @@ import { GetProductUseCase } from '../../application/use-cases/get-product/get-p
 import { ListProductsUseCase } from '../../application/use-cases/list-products/list-products.use-case';
 import { CreateProductDto } from '../dtos/create-product.dto';
 import { UpdateProductDto } from '../dtos/update-product.dto';
-import {
-  PaginatedProductsResponseDto,
-  ProductResponseDto,
-} from '../dtos/product-response.dto';
+import { PaginatedProductsResponseDto, ProductResponseDto } from '../dtos/product-response.dto';
 import { ProductResponseMapper } from '../mappers/product-response.mapper';
+import {
+  ApiCreateProduct,
+  ApiListProducts,
+  ApiGetProduct,
+  ApiUpdateProduct,
+  ApiDeleteProduct,
+} from '../decorators/api-product.decorator';
 
+@ApiTags('Products')
 @Controller('products')
 export class ProductController {
   constructor(
@@ -35,6 +41,7 @@ export class ProductController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @ApiCreateProduct()
   async create(@Body() dto: CreateProductDto): Promise<ProductResponseDto> {
     const product = await this.createProductUseCase.execute({
       name: dto.name,
@@ -45,11 +52,11 @@ export class ProductController {
       category: dto.category,
       images: dto.images ?? [],
     });
-
     return ProductResponseMapper.toResponse(product);
   }
 
   @Get()
+  @ApiListProducts()
   async findAll(
     @Query('limit') limit = '10',
     @Query('offset') offset = '0',
@@ -58,7 +65,6 @@ export class ProductController {
       limit: Number(limit),
       offset: Number(offset),
     });
-
     return {
       data: result.data.map(ProductResponseMapper.toResponse),
       total: result.total,
@@ -68,18 +74,19 @@ export class ProductController {
   }
 
   @Get(':id')
+  @ApiGetProduct()
   async findOne(@Param('id') id: string): Promise<ProductResponseDto> {
     const product = await this.getProductUseCase.execute(id);
     return ProductResponseMapper.toResponse(product);
   }
 
   @Put(':id')
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiUpdateProduct()
   async update(
     @Param('id') id: string,
     @Body() dto: UpdateProductDto,
-  ): Promise<void> {
-    await this.updateProductUseCase.execute({
+  ): Promise<ProductResponseDto> {
+    const product = await this.updateProductUseCase.execute({
       id,
       name: dto.name,
       description: dto.description,
@@ -88,10 +95,12 @@ export class ProductController {
       category: dto.category,
       images: dto.images,
     });
+    return ProductResponseMapper.toResponse(product);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiDeleteProduct()
   async remove(@Param('id') id: string): Promise<void> {
     await this.deleteProductUseCase.execute(id);
   }
