@@ -19,6 +19,14 @@ describe('Stock', () => {
     it('throws when stock is a float', () => {
       expect(() => Stock.create(1.5)).toThrow('Stock must be an integer');
     });
+
+    it('throws when stock is null', () => {
+      expect(() => Stock.create(null as unknown as number)).toThrow('Stock value is required');
+    });
+
+    it('throws when stock is undefined', () => {
+      expect(() => Stock.create(undefined as unknown as number)).toThrow('Stock value is required');
+    });
   });
 
   describe('isAvailable()', () => {

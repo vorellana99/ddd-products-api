@@ -39,6 +39,14 @@ describe('Money', () => {
         'Currency must be a valid 3-letter ISO code',
       );
     });
+
+    it('throws when amount is null', () => {
+      expect(() => Money.create(null as unknown as number, 'USD')).toThrow('Money amount is required');
+    });
+
+    it('throws when amount is undefined', () => {
+      expect(() => Money.create(undefined as unknown as number, 'USD')).toThrow('Money amount is required');
+    });
   });
 
   describe('equals()', () => {

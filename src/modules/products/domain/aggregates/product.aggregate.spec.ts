@@ -60,6 +60,17 @@ describe('Product Aggregate', () => {
       product.pullDomainEvents();
       expect(product.pullDomainEvents()).toHaveLength(0);
     });
+
+    it('hasUnpublishedEvents() returns true when events are pending', () => {
+      const product = makeProduct();
+      expect(product.hasUnpublishedEvents()).toBe(true);
+    });
+
+    it('hasUnpublishedEvents() returns false after pulling events', () => {
+      const product = makeProduct();
+      product.pullDomainEvents();
+      expect(product.hasUnpublishedEvents()).toBe(false);
+    });
   });
 
   describe('update()', () => {
@@ -94,6 +105,44 @@ describe('Product Aggregate', () => {
       expect(event.updatedFields).toEqual(
         expect.arrayContaining(['name', 'stock', 'price']),
       );
+    });
+
+    it('should update description', () => {
+      const product = makeProduct();
+      product.pullDomainEvents();
+
+      product.update({ description: ProductDescription.create('New description') });
+
+      expect(product.description.value).toBe('New description');
+      const events = product.pullDomainEvents();
+      const event = events[0] as ProductUpdatedEvent;
+      expect(event.updatedFields).toContain('description');
+    });
+
+    it('should update category', () => {
+      const product = makeProduct();
+      product.pullDomainEvents();
+
+      product.update({ category: ProductCategory.create(ProductCategoryEnum.CLOTHING) });
+
+      expect(product.category.value).toBe(ProductCategoryEnum.CLOTHING);
+      const events = product.pullDomainEvents();
+      const event = events[0] as ProductUpdatedEvent;
+      expect(event.updatedFields).toContain('category');
+    });
+
+    it('should update images', () => {
+      const product = makeProduct();
+      product.pullDomainEvents();
+
+      const newImages = [ProductImage.create('https://example.com/new.jpg', 'New image')];
+      product.update({ images: newImages });
+
+      expect(product.images).toHaveLength(1);
+      expect(product.images[0].url).toBe('https://example.com/new.jpg');
+      const events = product.pullDomainEvents();
+      const event = events[0] as ProductUpdatedEvent;
+      expect(event.updatedFields).toContain('images');
     });
 
     it('should not emit event if nothing changes', () => {

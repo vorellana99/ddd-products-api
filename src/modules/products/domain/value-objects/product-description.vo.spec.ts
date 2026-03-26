@@ -12,6 +12,11 @@ describe('ProductDescription', () => {
       expect(desc.value).toBe('');
     });
 
+    it('falls back to empty string when given undefined', () => {
+      const desc = ProductDescription.create(undefined as unknown as string);
+      expect(desc.value).toBe('');
+    });
+
     it('accepts exactly 1000 characters', () => {
       const long = 'A'.repeat(1000);
       const desc = ProductDescription.create(long);

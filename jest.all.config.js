@@ -3,15 +3,15 @@ module.exports = {
     {
       displayName: 'unit',
       moduleFileExtensions: ['js', 'json', 'ts'],
-      rootDir: './src',
-      testRegex: '.*\\.spec\\.ts$',
+      rootDir: '.',
+      testMatch: ['<rootDir>/src/**/*.spec.ts'],
       transform: {
         '^.+\\.(t|j)s$': ['ts-jest', { tsconfig: './tsconfig.json' }],
       },
       testEnvironment: 'node',
       moduleNameMapper: {
-        '@shared/(.*)': '<rootDir>/shared/$1',
-        '@modules/(.*)': '<rootDir>/modules/$1',
+        '@shared/(.*)': '<rootDir>/src/shared/$1',
+        '@modules/(.*)': '<rootDir>/src/modules/$1',
       },
     },
     {

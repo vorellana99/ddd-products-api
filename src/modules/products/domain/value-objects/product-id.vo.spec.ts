@@ -45,5 +45,15 @@ describe('ProductId', () => {
       const b = ProductId.generate();
       expect(a.equals(b)).toBe(false);
     });
+
+    it('returns false when compared to null', () => {
+      const a = ProductId.generate();
+      expect(a.equals(null as any)).toBe(false);
+    });
+
+    it('returns false when compared to undefined', () => {
+      const a = ProductId.generate();
+      expect(a.equals(undefined as any)).toBe(false);
+    });
   });
 });

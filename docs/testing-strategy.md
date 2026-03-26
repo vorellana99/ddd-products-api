@@ -10,7 +10,7 @@
 | Presentation — Response Mappers | ✅ | Pure transformation functions |
 | Shared — GlobalExceptionFilter | ✅ | Core HTTP contract, mockable host |
 | Controllers | ❌ | Delegation-only; covered by E2E |
-| Prisma Repositories | ❌ | Need real DB — integration scope |
+| Prisma Repositories | ✅ | Integration tests hit a real DB via Testcontainers |
 | DTOs / Swagger Decorators | ❌ | Metadata; verified by E2E |
 
 ---
@@ -138,17 +138,61 @@ const buildHost = () => {
 
 ---
 
+## E2E tests
+
+Located in `test/e2e/`, run with `@nestjs/testing` + `supertest`. `PrismaService` is replaced by
+an in-memory mock so no database is needed.
+
+```
+test/e2e/products.e2e-spec.ts    — 20 tests (POST, GET list, GET by id, PUT, DELETE)
+test/e2e/categories.e2e-spec.ts  — 16 tests (same endpoints for category)
+test/helpers/prisma.mock.ts      — shared PrismaService mock factory
+test/helpers/app.setup.ts        — shared NestJS app bootstrap helper
+```
+
+---
+
+## Integration tests
+
+Located in `test/integration/`, these hit a **real PostgreSQL instance** managed automatically by
+[Testcontainers](https://testcontainers.com/). A `postgres:16-alpine` container starts once before
+all tests, migrations are applied via `prisma migrate deploy`, and the container stops after.
+
+```
+test/integration/setup/global-setup.js            — starts container, runs migrations
+test/integration/setup/global-teardown.js         — stops container
+test/integration/prisma-product.repository.integration.spec.ts  — 15 tests
+test/integration/prisma-category.repository.integration.spec.ts — 14 tests
+```
+
+**Prerequisite — Docker must be available:**
+Integration tests require Docker. On WSL2, enable it via:
+> Docker Desktop → Settings → Resources → WSL Integration → enable your distro → Apply & Restart
+
+Verify with `docker info` in the terminal before running.
+
+---
+
 ## Running the tests
 
 ```bash
-# Run all tests
+# Unit tests only
 npm test
 
-# Run with coverage report
+# Unit tests with coverage
 npm run test:cov
 
 # Watch mode during development
 npm run test:watch
+
+# E2E tests only (no DB needed)
+npm run test:e2e
+
+# Unit + E2E combined (with coverage)
+npm run test:all
+
+# Integration tests (requires Docker)
+npm run test:integration
 
 # Run a specific module
 npx jest src/modules/products --no-coverage
